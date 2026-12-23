@@ -12,12 +12,14 @@ fs_permissions = [
     { access = "read", path = "./reports" },
 ]
 
+
+optimizer = true
+optimizer_runs = 200
+
 [fuzz]
 # The number of test cases that must execute for each property test
 # Default: 256
 runs = 256
 
-optimizer = true
-optimizer_runs = 200
 
 # See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options
