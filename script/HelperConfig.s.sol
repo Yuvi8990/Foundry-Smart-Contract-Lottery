@@ -61,7 +61,7 @@ contract HelperConfig is CodeConstants, Script {
             callbackGasLimit: 500000,
             subscriptionId: 0,
             link: 0x779877A7B0D9E8603169DdbD7836e478b4624789,
-            account: 0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38//<= this is a dummy; <Your private key for the account containing chainlink link>
+            account: 0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 //<= this is a dummy; <Your private key for the account containing chainlink link>
         });
     }
 
@@ -73,7 +73,7 @@ contract HelperConfig is CodeConstants, Script {
         VRFCoordinatorV2_5Mock vrfCoordinatorMock =
             new VRFCoordinatorV2_5Mock(MOCK_BASE_FEE, MOCK_GAS_PRICE_LINK, MOCK_WEI_PER_UINT_LINK);
 
-        LinkToken linkToken = new LinkToken();    
+        LinkToken linkToken = new LinkToken();
         vm.stopBroadcast();
         localNetworkConfig = NetworkConfig({
             entranceFee: 0.01 ether,

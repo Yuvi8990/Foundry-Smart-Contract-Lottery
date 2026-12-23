@@ -8,7 +8,7 @@ import {HelperConfig, CodeConstants} from "script/HelperConfig.s.sol";
 import {Vm} from "forge-std/Vm.sol";
 import {VRFCoordinatorV2_5Mock} from "@chainlink/contracts/src/v0.8/vrf/mocks/VRFCoordinatorV2_5Mock.sol";
 
-contract RaffleTest is Test,CodeConstants {
+contract RaffleTest is Test, CodeConstants {
     Raffle public raffle;
     HelperConfig public helperConfig;
 
@@ -22,7 +22,7 @@ contract RaffleTest is Test,CodeConstants {
     address public PLAYER = makeAddr("player");
     uint256 public constant STARTING_PLAYER_BALANCE = 10 ether;
 
-     /* Events */
+    /* Events */
     event RaffleEntered(address indexed player);
     event WinnerPicked(address indexed winner);
 
@@ -36,7 +36,7 @@ contract RaffleTest is Test,CodeConstants {
         gasLane = config.gasLane;
         callbackGasLimit = config.callbackGasLimit;
         subscriptionId = config.subscriptionId;
-         vm.deal(PLAYER, STARTING_PLAYER_BALANCE);
+        vm.deal(PLAYER, STARTING_PLAYER_BALANCE);
     }
 
     function testRaffleInitializesInOpenState() public view {
@@ -59,7 +59,7 @@ contract RaffleTest is Test,CodeConstants {
         vm.prank(PLAYER);
         //Act
         raffle.enterRaffle{value: entranceFee}();
-        //Assert 
+        //Assert
         assert(raffle.getPlayers(0) == PLAYER);
     }
 
@@ -94,7 +94,7 @@ contract RaffleTest is Test,CodeConstants {
         vm.warp(block.timestamp + interval + 1);
         vm.roll(block.number + 1);
         //Act
-        (bool upkeepNeeded, ) = raffle.checkUpkeep("");
+        (bool upkeepNeeded,) = raffle.checkUpkeep("");
         //Assert
         assert(!upkeepNeeded);
     }
@@ -107,23 +107,24 @@ contract RaffleTest is Test,CodeConstants {
         vm.roll(block.number + 1);
         raffle.performUpkeep("");
         //Act
-        (bool upkeedNeeded, ) = raffle.checkUpkeep("");
+        (bool upkeedNeeded,) = raffle.checkUpkeep("");
         assert(!upkeedNeeded);
     }
+
     //Challenge
     function testCheckUpkeepReturnsFalseIfEnoughTimeHasNotPassed() public {
         vm.prank(PLAYER);
         raffle.enterRaffle{value: entranceFee}();
-        (bool upkeepNeeded, ) = raffle.checkUpkeep("");
+        (bool upkeepNeeded,) = raffle.checkUpkeep("");
         assert(!upkeepNeeded);
     }
-    
+
     function testCheckUpkeepReturnsTrueWhenParametersAreGood() public {
         vm.prank(PLAYER);
         raffle.enterRaffle{value: entranceFee}();
         vm.warp(block.timestamp + interval + 1);
         vm.roll(block.number + 1);
-        (bool upkeepNeeded, ) = raffle.checkUpkeep("");
+        (bool upkeepNeeded,) = raffle.checkUpkeep("");
         assert(upkeepNeeded);
     }
 
@@ -153,10 +154,9 @@ contract RaffleTest is Test,CodeConstants {
         currentBalnce = currentBalnce + entranceFee;
         numPlayers = 1;
 
-        //Act/Assert 
+        //Act/Assert
         vm.expectRevert(
-            abi.encodeWithSelector(Raffle.Raffle__UpkeepNotNeeded.selector, currentBalnce, 
-            numPlayers, rState)
+            abi.encodeWithSelector(Raffle.Raffle__UpkeepNotNeeded.selector, currentBalnce, numPlayers, rState)
         );
         raffle.performUpkeep("");
     }
@@ -179,7 +179,7 @@ contract RaffleTest is Test,CodeConstants {
         Vm.Log[] memory entries = vm.getRecordedLogs();
         bytes32 requestId = entries[1].topics[1];
 
-        //Assert 
+        //Assert
         Raffle.RaffleState raffleState = raffle.getRaffleState();
         assert(uint256(requestId) > 0);
         assert(uint256(raffleState) == 1);
@@ -190,25 +190,29 @@ contract RaffleTest is Test,CodeConstants {
     //////////////////////////////////////////////////////////////*/
 
     modifier skipFork() {
-        if(block.chainid != LOCAL_CHAIN_ID) {
+        if (block.chainid != LOCAL_CHAIN_ID) {
             return;
         }
         _;
     }
 
-    function testFullfillrandomWordsCanOnlyBeCalledAfterPerformUpkeep(uint256 randomRequestId) public raffleEntered skipFork {
-        //Arrange/Act/Assert 
+    function testFullfillrandomWordsCanOnlyBeCalledAfterPerformUpkeep(uint256 randomRequestId)
+        public
+        raffleEntered
+        skipFork
+    {
+        //Arrange/Act/Assert
         vm.expectRevert(VRFCoordinatorV2_5Mock.InvalidRequest.selector);
         VRFCoordinatorV2_5Mock(vrfCoordinator).fulfillRandomWords(randomRequestId, address(raffle));
     }
 
     function testFullfillrandomWordsPicksAWinnerResetsAndSendsMoney() public raffleEntered skipFork {
-        //Arrange 
-        uint256 additionalEntrants = 3;//4 total
+        //Arrange
+        uint256 additionalEntrants = 3; //4 total
         uint256 startingIndex = 1;
         address expectedWinner = address(1);
 
-        for(uint256 i = startingIndex; i < startingIndex + additionalEntrants; i++) {
+        for (uint256 i = startingIndex; i < startingIndex + additionalEntrants; i++) {
             address newPlayer = address(uint160(i));
             hoax(newPlayer, 1 ether);
             raffle.enterRaffle{value: entranceFee}();
@@ -216,20 +220,20 @@ contract RaffleTest is Test,CodeConstants {
         uint256 startingTimeStamp = raffle.getLastTimeStamp();
         uint256 winnerStartingBalance = expectedWinner.balance;
 
-        //Act 
+        //Act
         vm.recordLogs();
         raffle.performUpkeep("");
         Vm.Log[] memory entries = vm.getRecordedLogs();
         bytes32 requestId = entries[1].topics[1];
         VRFCoordinatorV2_5Mock(vrfCoordinator).fulfillRandomWords(uint256(requestId), address(raffle));
 
-        //Assert 
+        //Assert
         address recentWinner = raffle.getRecentWinner();
         Raffle.RaffleState raffleState = raffle.getRaffleState();
         uint256 winnerBalance = recentWinner.balance;
         uint256 endingTimeStamp = raffle.getLastTimeStamp();
         uint256 prize = entranceFee * (additionalEntrants + 1);
-        
+
         assert(recentWinner == expectedWinner);
         assert(uint256(raffleState) == 0);
         assert(winnerBalance == winnerStartingBalance + prize);
