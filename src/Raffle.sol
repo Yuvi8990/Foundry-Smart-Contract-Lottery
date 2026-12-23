@@ -14,7 +14,6 @@ import {VRFV2PlusClient} from "@chainlink/contracts/src/v0.8/vrf/dev/libraries/V
  */
 
 contract Raffle is VRFConsumerBaseV2Plus {
-
     /* Errors */
     error Raffle__Didnot_send_enough_raffleFee();
     error Raffle__UpkeepNotNeeded(uint256 balance, uint256 playersLength, uint256 raffleState);
@@ -118,8 +117,6 @@ contract Raffle is VRFConsumerBaseV2Plus {
             revert Raffle__UpkeepNotNeeded(address(this).balance, s_players.length, uint256(s_raffleState));
         }
         s_raffleState = RaffleState.CALCULATING_WINNER;
-
-        // Get our random number from blockchain
         VRFV2PlusClient.RandomWordsRequest memory request = VRFV2PlusClient.RandomWordsRequest({
             keyHash: i_keyHash,
             subId: i_subscriptionId,
@@ -130,7 +127,7 @@ contract Raffle is VRFConsumerBaseV2Plus {
         });
 
         uint256 requestId = s_vrfCoordinator.requestRandomWords(request);
-        
+
         emit RequestedRaffleWinner(requestId);
     }
 
@@ -161,19 +158,15 @@ contract Raffle is VRFConsumerBaseV2Plus {
         return s_raffleState;
     }
 
-    function getPlayers(uint256 indexOfPlayer) external view returns(address) {
+    function getPlayers(uint256 indexOfPlayer) external view returns (address) {
         return s_players[indexOfPlayer];
     }
 
-    function getLastTimeStamp() external view returns(uint256) {
+    function getLastTimeStamp() external view returns (uint256) {
         return s_lastTimeStamp;
     }
 
-    function getRecentWinner() external view returns(address) {
+    function getRecentWinner() external view returns (address) {
         return s_recentWinner;
     }
 }
-
-// rule of thumb -- we always emit an event whenever we update something in storage.
-// events make -- migration easier(easy storage movement during redoplyment) and makes front end "indexing" easier
-
